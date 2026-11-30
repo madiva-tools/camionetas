@@ -746,6 +746,22 @@ async function cargarHistorial() {
   }
 }
 
+// ARRANQUE: verificar aviso al abrir la app
+(async function verificarAviso() {
+  try {
+    const res = await fetch(SCRIPT_URL + '?action=historial');
+    const d = await res.json();
+    if (d.ok && d.aviso) {
+      mostrarAviso(d.aviso);
+    }
+    // Aprovechar los datos para el historial si ya se abrió
+    if (d.ok && d.data) {
+      todosRegistros = d.data;
+      reclamosData = d.data.filter(r => r.tipo === 'reclamo');
+    }
+  } catch(e) {}
+})();
+
 function filtrar() {
   const el = document.getElementById('hist-list');
 
@@ -1182,5 +1198,57 @@ async function enviarReclamo() {
 }
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}</script>
+
+<!-- MODAL AVISO -->
+<div id="modal-aviso" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;align-items:flex-end;justify-content:center">
+  <div style="background:#fff;width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:28px 20px 40px;animation:slideUp .28s ease">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+      <div style="width:40px;height:40px;border-radius:50%;background:#1A5FA820;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">📢</div>
+      <div>
+        <div style="font-weight:800;font-size:15px;color:#1e3a5f">Aviso MADIVA</div>
+        <div id="aviso-vence" style="font-size:11px;color:#94a3b8"></div>
+      </div>
+    </div>
+    <div id="aviso-mensaje" style="font-size:15px;color:#1a1a2e;line-height:1.55;padding:14px;background:#f8fafc;border-radius:12px;margin-bottom:20px;border-left:4px solid #1A5FA8"></div>
+    <div style="display:flex;gap:10px">
+      <button onclick="descartarAviso()" style="flex:1;background:#f0f4f8;border:none;border-radius:12px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;color:#64748b">Descartar</button>
+      <button onclick="confirmarLeidoAviso()" style="flex:2;background:#1A5FA8;border:none;border-radius:12px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;color:#fff">✅ Leído</button>
+    </div>
+  </div>
+</div>
+
+<style>
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+</style>
+
+<script>
+// AVISOS
+let avisoActual = null;
+
+function mostrarAviso(aviso) {
+  avisoActual = aviso;
+  document.getElementById('aviso-mensaje').textContent = aviso.mensaje;
+  document.getElementById('aviso-vence').textContent = 'Vigente hasta el ' + aviso.vence;
+  const modal = document.getElementById('modal-aviso');
+  modal.style.display = 'flex';
+}
+
+function descartarAviso() {
+  document.getElementById('modal-aviso').style.display = 'none';
+  avisoActual = null;
+}
+
+async function confirmarLeidoAviso() {
+  document.getElementById('modal-aviso').style.display = 'none';
+  if (!avisoActual) return;
+  try {
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({ tipo: 'aviso_leido', resumenAviso: avisoActual.mensaje })
+    });
+  } catch(e) {}
+  avisoActual = null;
+}
+</script>
 </body>
 </html>
