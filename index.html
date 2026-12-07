@@ -24,6 +24,26 @@ header p{font-size:11px;color:rgba(255,255,255,.65);margin-top:1px}
 .seccion{display:none;flex-direction:column;flex:1}
 .seccion.active{display:flex}
 
+
+/* BARRIOS */
+#bar-q{width:100%;font-size:17px;padding:13px 14px;border:2px solid #1A5FA8;border-radius:12px;outline:none;background:#fff}
+#bar-q:focus{border-color:#f39c12}
+.bar-chips{display:flex;gap:6px;align-items:center}
+.bar-chip{border:0;padding:8px 12px;border-radius:999px;background:#dbe7f3;color:#1A5FA8;font-weight:700;font-size:13px;cursor:pointer}
+.bar-chip.on{background:#1A5FA8;color:#fff}
+#bar-count{margin-left:auto;font-size:13px;font-weight:700;color:#1A5FA8}
+.bar-card{background:#fff;border-radius:12px;padding:12px 14px;border-left:5px solid #1A5FA8;box-shadow:0 1px 4px rgba(0,0,0,.07);display:flex;flex-direction:column;gap:8px}
+.bar-card.ed{border-left-color:#8e44ad}
+.bar-name{font-size:16px;font-weight:700}.bar-name mark{background:#ffe08a;border-radius:3px}
+.bar-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:#e3effa;color:#1A5FA8;margin-left:6px;vertical-align:middle}
+.bar-card.ed .bar-tag{background:#f1e4f7;color:#6c2f8a}
+.bar-coord{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:#64748b}
+.bar-btns{display:flex;gap:6px}
+.bar-btns a,.bar-btns button{flex:1;text-align:center;text-decoration:none;border:0;border-radius:9px;padding:10px 4px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+.bar-maps{background:#1a9e5c;color:#fff}.bar-copy{background:#e9eef3;color:#1a1a2e}.bar-wa{background:#25d366;color:#fff}
+.bar-empty{text-align:center;padding:30px 10px;color:#64748b}
+
+.tab.active .tab-dot-bar{background:#f39c12}
 /* TABS */
 .tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;display:flex;z-index:20;box-shadow:0 -2px 12px rgba(0,0,0,.08)}
 .tab{flex:1;padding:10px 4px 13px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;border:none;background:none;color:#94a3b8;font-size:10px;font-weight:600;transition:color .15s}
@@ -531,6 +551,19 @@ input.km{font-size:26px;font-weight:700;text-align:center;letter-spacing:1px;col
 
 </div><!-- fin page-rec -->
 
+
+<!-- PAGE: BARRIOS -->
+<div class="page" id="page-barrios">
+  <input id="bar-q" type="search" placeholder="Buscar barrio o edificio…" autocomplete="off">
+  <div class="bar-chips">
+    <button class="bar-chip on" data-f="todos">Todos</button>
+    <button class="bar-chip" data-f="barrio">Barrios</button>
+    <button class="bar-chip" data-f="edificio">Edificios</button>
+    <span id="bar-count"></span>
+  </div>
+  <div id="bar-list" style="display:flex;flex-direction:column;gap:10px"></div>
+</div><!-- fin page-barrios -->
+
 </div><!-- fin sec-camionetas -->
 
 <nav class="tabs">
@@ -553,6 +586,11 @@ input.km{font-size:26px;font-weight:700;text-align:center;letter-spacing:1px;col
     <div class="tab-dot tab-dot-hist"></div>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
     Historial
+  </button>
+  <button class="tab" onclick="showPage('barrios',this)">
+    <div class="tab-dot tab-dot-bar"></div>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    Barrios
   </button>
 </nav>
 
@@ -1249,6 +1287,37 @@ async function confirmarLeidoAviso() {
   } catch(e) {}
   avisoActual = null;
 }
+</script>
+
+<script>
+// BUSCADOR DE BARRIOS
+(function(){
+const DATA=[["Barrio 10 de Enero", -32.306992, -58.066515], ["Barrio 12 de Mayo", -32.296248, -58.078798], ["Barrio 20 Sueños", -32.302866, -58.0703], ["Barrio 22 de Abril", -32.335409, -58.077952], ["Barrio 4 de Noviembre", -32.295262, -58.074564], ["Barrio 9 de Junio", -32.326063, -58.095456], ["Barrio Alto Bulevar", -32.300882, -58.06746], ["Barrio Altos del Golf", -32.331919, -58.033959], ["Barrio ANCAP Viejo", -32.30108, -58.079592], ["Barrio Andresito", -32.305205, -58.061524], ["Barrio Antena 35", -32.332138, -58.088496], ["Barrio Arana", -32.334022, -58.078599], ["Barrio Asencio", -32.295608, -58.061533], ["Barrio Asimovi", -32.33321, -58.081278], ["Barrio Atlántida", -32.294559, -58.061695], ["Barrio Bee Green", -32.307026, -58.083864], ["Barrio Broncis 1", -32.323105, -58.058151], ["Barrio Broncis 1A", -32.323068, -58.058563], ["Barrio Broncis 2", -32.297273, -58.072922], ["Barrio Broncis 3", -32.3003, -58.084991], ["Barrio Bulevar", -32.33316, -58.072663], ["Barrio C.Y.S.V.V.T.-TVS1", -32.291532, -58.08171], ["Barrio Calpusa", -32.295312, -58.069386], ["Barrio Coca Cola", -32.327766, -58.074427], ["Barrio Cooperativa Esperanza", -32.326591, -58.09534], ["Barrio Copvisin 4", -32.302871, -58.057617], ["Barrio Coviam", -32.29447, -58.075142], ["Barrio Covian 11", -32.335385, -58.071209], ["Barrio Covianut", -32.29756, -58.077766], ["Barrio Coviapa", -32.301764, -58.081809], ["Barrio Coviapay", -32.305854, -58.087059], ["Barrio Coviazu", -32.288558, -58.08357], ["Barrio Covicitrus", -32.28855, -58.082219], ["Barrio Covicom", -32.295341, -58.075665], ["Barrio Covicur", -32.299022, -58.067588], ["Barrio Covidemu", -32.300849, -58.067413], ["Barrio Covieco", -32.299821, -58.080667], ["Barrio Coviemsa", -32.326397, -58.084911], ["Barrio Covife 1", -32.300776, -58.075105], ["Barrio Covife 2", -32.29777, -58.07524], ["Barrio Covifuecys", -32.329587, -58.08992], ["Barrio Covifuns", -32.285017, -58.077179], ["Barrio Covigua", -32.327073, -58.076771], ["Barrio Covihel", -32.299041, -58.079356], ["Barrio Covilase", -32.300078, -58.078029], ["Barrio Covimad", -32.298522, -58.066927], ["Barrio Covimag", -32.327654, -58.084123], ["Barrio Covimba 20", -32.332709, -58.086032], ["Barrio Covimovi 2", -32.300686, -58.074366], ["Barrio Covinor", -32.300757, -58.07435], ["Barrio Covinor 2", -32.300372, -58.074259], ["Barrio Covinorte", -32.299737, -58.067468], ["Barrio Coviñe", -32.297982, -58.069086], ["Barrio Coviose", -32.300609, -58.072681], ["Barrio Covipark", -32.337512, -58.088684], ["Barrio Covipay", -32.300609, -58.072681], ["Barrio Coviprovisin", -32.30365, -58.057351], ["Barrio Coviprovisin 4", -32.303769, -58.057928], ["Barrio Coviprovisin 8", -32.305136, -58.065219], ["Barrio Covisan 1", -32.298631, -58.07742], ["Barrio Covisan 10", -32.298266, -58.078173], ["Barrio Covisan 2 (Norteña)", -32.300507, -58.073767], ["Barrio Covisan 6", -32.293894, -58.083873], ["Barrio Covisan 7", -32.321555, -58.054422], ["Barrio Covisan 8", -32.301525, -58.078898], ["Barrio Covisan 9", -32.298592, -58.075384], ["Barrio Covisap", -32.297704, -58.075132], ["Barrio Covisepi", -32.306019, -58.065384], ["Barrio Covisin", -32.304744, -58.05718], ["Barrio Covisinpa", -32.303842, -58.056459], ["Barrio Covisol", -32.30901, -58.055386], ["Barrio Covisurpay", -32.308224, -58.0635], ["Barrio Covitex", -32.305815, -58.066124], ["Barrio Covitru", -32.299333, -58.067487], ["Barrio Dos Soles", -32.317458, -58.057803], ["Barrio El Jazmín", -32.294118, -58.069719], ["Barrio El Palmar", -32.33662, -58.089702], ["Barrio El Pinar", -32.338208, -58.090824], ["Barrio Enacore", -32.3342, -58.080656], ["Barrio Esperanza", -32.337552, -58.08723], ["Barrio Evenecer", -32.332096, -58.081437], ["Barrio Éxodo Oriental", -32.299434, -58.083784], ["Barrio Fátima", -32.306403, -58.073666], ["Barrio Francisco", -32.270773, -58.076688], ["Barrio General Luna", -32.331425, -58.072323], ["Barrio I 18", -32.297589, -58.077036], ["Barrio I 24", -32.322098, -58.060877], ["Barrio I 26", -32.277407, -58.068476], ["Barrio I 32", -32.296595, -58.078143], ["Barrio I 40", -32.296386, -58.079054], ["Barrio I 7", -32.298331, -58.076337], ["Barrio IC 10", -32.29995, -58.08867], ["Barrio IC 13", -32.328322, -58.071585], ["Barrio IC 15", -32.331836, -58.081], ["Barrio IC 16", -32.302181, -58.069175], ["Barrio IC 19", -32.327496, -58.067968], ["Barrio IC 20", -32.331173, -58.073562], ["Barrio IC 23", -32.33594, -58.07118], ["Barrio IC 26", -32.277291, -58.068406], ["Barrio IC 30", -32.304879, -58.066236], ["Barrio IC 35", -32.329766, -58.075998], ["Barrio IC 36", -32.332735, -58.08108], ["Barrio IC 37", -32.33153, -58.086909], ["Barrio IC 38", -32.329062, -58.086407], ["Barrio IC 43", -32.32881, -58.090763], ["Barrio IC 47", -32.326042, -58.069727], ["Barrio IC 5", -32.302929, -58.066848], ["Barrio IC 51", -32.318776, -58.059664], ["Barrio INVE", -32.320662, -58.057549], ["Barrio INVE 3", -32.306213, -58.071791], ["Barrio Jacaranda", -32.307146, -58.063455], ["Barrio Jardines del Hipódromo", -32.336776, -58.089996], ["Barrio Jubilados 2 Sur", -32.33347, -58.079591], ["Barrio Jubilados 5 Este", -32.325603, -58.068284], ["Barrio Jubilados Edificio", -32.319714, -58.059067], ["Barrio Jubilados Herrera", -32.306909, -58.080081], ["Barrio La Alameda", -32.269342, -58.070267], ["Barrio La Tahona", -32.331213, -58.032392], ["Barrio Las Cabañas", -32.328737, -58.064831], ["Barrio Lomas de Arana", -32.331584, -58.07131], ["Barrio Los Álamos", -32.288042, -58.084075], ["Barrio Los Ceibos", -32.283969, -58.07617], ["Barrio Los Paraísos", -32.332588, -58.074925], ["Barrio Los Teros", -32.308629, -58.068076], ["Barrio MEVIR Pdu", -32.34236, -58.061168], ["Barrio Mirasol", -32.315325, -58.049545], ["Barrio Municipales 1", -32.329025, -58.08409], ["Barrio Municipales 2", -32.329929, -58.091246], ["Barrio Municipales 3", -32.329335, -58.091099], ["Barrio Norte", -32.27841, -58.067835], ["Barrio Nueva York", -32.326486, -58.100132], ["Barrio Nuevo del Este", -32.31548, -58.049034], ["Barrio Nuevo Horizonte", -32.328221, -58.076987], ["Barrio Obrero", -32.319369, -58.057425], ["Barrio Obreros Unidos", -32.307351, -58.055531], ["Barrio P1", -32.32499, -58.06405], ["Barrio P3", -32.290232, -58.080889], ["Barrio Paycap", -32.301652, -58.075358], ["Barrio Paysandú Norte", -32.305314, -58.061524], ["Barrio Paysandú Sur", -32.330341, -58.088159], ["Barrio Pedro Rivero", -32.300672, -58.086135], ["Barrio Policial", -32.299042, -58.084635], ["Barrio Pueblo Pindo", -32.321108, -58.039696], ["Barrio Río Uruguay", -32.300568, -58.066322], ["Barrio Sociedad Civil 33", -32.306904, -58.082916], ["Barrio Sociedad Civil San Fco.", -32.302487, -58.085894], ["Barrio Sueños Cumplidos", -32.280097, -58.069378], ["Barrio UB 48", -32.329932, -58.09216], ["Barrio Verocay Norte", -32.298465, -58.070621], ["Barrio Villa Soriano", -32.328827, -58.065715], ["Barrio Yapeyú", -32.292869, -58.064227], ["Edificio Colón", -32.322415, -58.083153], ["Edificio Espíndola", -32.31815, -58.091135], ["Edificio Jacaranda", -32.315271, -58.090266], ["Edificio Leandro Gómez", -32.318505, -58.08503], ["Edificio Máscolo", -32.317132, -58.084207], ["Edificio Mirasol", -32.312002, -58.080001], ["Edificio Paytorre", -32.317212, -58.086364], ["Edificio Sampallo", -32.322154, -58.059919], ["Edificio Tabaré", -32.318893, -58.074597], ["Edificio Torre Ñandubay", -32.318588, -58.090886]];
+const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const items=DATA.map(([n,la,lo])=>({n,corto:n.replace(/^(barrio|edificio)\s+/i,''),la,lo,tipo:/^edificio/i.test(n)?'edificio':'barrio',k:norm(n)}));
+let filtro='todos';
+const $q=document.getElementById('bar-q'),$l=document.getElementById('bar-list'),$c=document.getElementById('bar-count');
+const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function resaltar(txt,ws){if(!ws.length)return esc(txt);const t=norm(txt),m=new Array(txt.length).fill(false);
+ ws.forEach(w=>{let p=t.indexOf(w);while(p>=0){for(let j=p;j<p+w.length;j++)m[j]=true;p=t.indexOf(w,p+1)}});
+ let o='';for(let j=0;j<txt.length;j++){if(m[j]&&!(j>0&&m[j-1]))o+='<mark>';o+=esc(txt[j]);if(m[j]&&!m[j+1])o+='</mark>'}return o}
+function render(){const ws=norm($q.value.trim()).split(/\s+/).filter(Boolean);
+ let r=items.filter(it=>(filtro==='todos'||it.tipo===filtro)&&ws.every(w=>it.k.includes(w)));
+ if(ws.length)r.sort((a,b)=>(norm(a.corto).startsWith(ws[0])?0:1)-(norm(b.corto).startsWith(ws[0])?0:1)||a.n.localeCompare(b.n,'es'));
+ $c.textContent=r.length+(r.length===1?' resultado':' resultados');
+ if(!r.length){$l.innerHTML='<div class="bar-empty">No se encontró “'+esc($q.value)+'”</div>';return}
+ $l.innerHTML=r.map(it=>{const c=it.la.toFixed(6)+', '+it.lo.toFixed(6),url='https://www.google.com/maps?q='+it.la+','+it.lo;
+  return '<div class="bar-card'+(it.tipo==='edificio'?' ed':'')+'"><div class="bar-name">'+resaltar(it.n,ws)+'<span class="bar-tag">'+(it.tipo==='edificio'?'Edificio':'Barrio')+'</span></div>'+
+  '<div class="bar-coord">'+c+'</div><div class="bar-btns"><a class="bar-maps" href="'+url+'" target="_blank" rel="noopener">🗺️ Maps</a>'+
+  '<button class="bar-copy" data-c="'+c+'">📋 Copiar</button><a class="bar-wa" href="https://wa.me/?text='+encodeURIComponent(it.n+' — '+url)+'" target="_blank" rel="noopener">💬 WhatsApp</a></div></div>'}).join('')}
+$q.addEventListener('input',render);
+document.querySelectorAll('.bar-chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('.bar-chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');filtro=b.dataset.f;render()});
+$l.addEventListener('click',e=>{const b=e.target.closest('.bar-copy');if(!b)return;const t=b.dataset.c;
+ const ok=()=>toast('📋 Coordenadas copiadas');
+ if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok).catch(fb);else fb();
+ function fb(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(_){}ta.remove()}});
+render();
+})();
 </script>
 </body>
 </html>
