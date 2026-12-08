@@ -1028,8 +1028,27 @@ function parseFechaRec(fechaStr) {
   return new Date(parseInt(p[2]), parseInt(p[1]) - 1, parseInt(p[0]));
 }
 
+// fecha y hora (para fecha de revisión): acepta "8/12/2026 8:48:00", "08/12/2026 08:48" o formato ISO
+function parseFechaHoraRec(v) {
+  if (!v) return null;
+  if (v instanceof Date) return v;
+  const s = String(v).trim();
+  const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ ,T]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if (m) return new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+  const d = new Date(s);
+  return isNaN(d) ? null : d;
+}
+
+function fmtFechaRev(v) {
+  const d = parseFechaHoraRec(v);
+  if (!d) return v || '';
+  const p = n => String(n).padStart(2, '0');
+  return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+
 function enRangoFecha(fechaStr, rango) {
-  const f = parseFechaRec(fechaStr);
+  const f0 = parseFechaHoraRec(fechaStr);
+  const f = f0 ? new Date(f0.getFullYear(), f0.getMonth(), f0.getDate()) : null;
   if (!f) return true;
   const hoy = new Date(); hoy.setHours(0,0,0,0);
   if (rango === 'hoy') {
@@ -1066,7 +1085,14 @@ function renderHistReclamos() {
 
   // filtro fecha
   const rango = recEstado === 'pend' ? recFiltroPend : recFiltroRev;
-  lista = lista.filter(r => enRangoFecha(r.fecha, rango));
+  if (recEstado === 'pend') {
+    lista = lista.filter(r => enRangoFecha(r.fecha, rango));
+  } else {
+    // Revisados: se filtran y ordenan por FECHA DE REVISIÓN (más reciente primero)
+    lista = lista.filter(r => enRangoFecha(r.fechaRevisado || r.fecha, rango));
+    const t = r => { const d = parseFechaHoraRec(r.fechaRevisado) || parseFechaHoraRec(r.fecha); return d ? d.getTime() : 0; };
+    lista.sort((a, b) => t(b) - t(a));
+  }
 
   // filtro repartidor (solo pendientes)
   if (recEstado === 'pend' && repFiltro) {
@@ -1114,7 +1140,7 @@ function renderHistReclamos() {
           <span>🏷️ ${r.color} · ${r.tipoEnvase}</span>
         </div>
         <div style="margin-top:6px;font-size:12px;color:#1a9e5c;font-weight:600">
-          Revisado por ${r.revisadoPor} · ${r.fechaRevisado}
+          Revisado por ${r.revisadoPor} · ${fmtFechaRev(r.fechaRevisado)}
         </div>
         ${r.serie || r.numero ? `<div style="font-size:12px;color:#64748b;margin-top:2px">Serie: ${r.serie} · Nro: ${r.numero}${r.pesoTotal ? ' · Peso: ' + r.pesoTotal + ' kg' : ''}${r.tara ? ' · Tara: ' + r.tara + ' kg' : ''}</div>` : ''}
       </div>`;
@@ -1160,14 +1186,46 @@ function abrirModalRevisar(fila) {
   modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
 }
 
+// CONTROL DE TARA: si viene sin punto decimal (ej. 15800) sugiere 15.8
+function sugerirTara(v) {
+  const n = Number(v);
+  if (!(n > 50)) return null;
+  const dig = String(Math.round(n)).replace(/\D/g, '');
+  if (dig.length < 3) return null;
+  const ent = dig.slice(0, 2), dec = dig.slice(2).replace(/0+$/, '');
+  return dec ? ent + '.' + dec : ent;
+}
+function preguntarTara(v) {
+  return new Promise(resolve => {
+    const sug = sugerirTara(v);
+    const m = document.createElement('div');
+    m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:400;display:flex;align-items:center;justify-content:center;padding:20px';
+    m.innerHTML = `<div style="background:#fff;border-radius:16px;padding:22px 18px;max-width:360px;width:100%;text-align:center">
+      <div style="font-size:34px">⚠️</div>
+      <div style="font-weight:800;font-size:17px;color:#1e293b;margin:6px 0">La tara parece mal cargada</div>
+      <div style="font-size:15px;color:#475569;margin-bottom:16px">Pusiste <b>${v} kg</b>.${sug ? `<br>¿Quisiste poner <b style="font-size:22px;color:#1A5FA8">${sug.replace('.', ',')} kg</b>?` : ''}</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        ${sug ? `<button data-r="si" style="background:#1a9e5c;color:#fff;border:none;border-radius:10px;padding:13px;font-size:15px;font-weight:800">Sí, usar ${sug.replace('.', ',')} kg</button>` : ''}
+        <button data-r="no" style="background:#f0f4f8;color:#1e293b;border:none;border-radius:10px;padding:13px;font-size:15px;font-weight:700">No, la corrijo yo</button>
+      </div></div>`;
+    m.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; m.remove(); resolve(b.dataset.r === 'si' ? sug : null); });
+    document.body.appendChild(m);
+  });
+}
+
 async function confirmarRevisado(fila) {
   const quien = document.getElementById('modal-quien').value;
   if (!quien) { toast('⚠️ Seleccioná quién revisó', true); return; }
   const rec0 = reclamosData.find(r => r.fila === fila) || {};
   const pesoEl = document.getElementById('rh-peso-' + fila), taraEl = document.getElementById('rh-tara-' + fila);
   const pesoTotal = pesoEl ? pesoEl.value.trim().replace(',', '.') : rec0.pesoTotal;
-  const tara = taraEl ? taraEl.value.trim().replace(',', '.') : rec0.tara;
+  let tara = taraEl ? taraEl.value.trim().replace(',', '.') : rec0.tara;
   if (!tara || isNaN(Number(tara))) { toast('⚠️ Revisá la tara', true); return; }
+  if (Number(tara) > 50) {
+    const ok = await preguntarTara(tara);
+    if (!ok) { document.getElementById('modal-revisar') && document.getElementById('modal-revisar').remove(); if (taraEl) taraEl.focus(); return; }
+    tara = ok; if (taraEl) taraEl.value = ok.replace('.', ',');
+  }
   if (pesoTotal && isNaN(Number(pesoTotal))) { toast('⚠️ Revisá el peso', true); return; }
   document.getElementById('modal-revisar').remove();
   try {
@@ -1223,7 +1281,7 @@ async function guardarEdicionReclamoH(fila) {
 async function enviarReclamo() {
   const numero      = document.getElementById('rc-numero').value.trim();
   const tipo        = document.getElementById('rc-tipo').value;
-  const tara        = document.getElementById('rc-tara').value.trim().replace(',', '.');
+  let tara          = document.getElementById('rc-tara').value.trim().replace(',', '.');
   const direccion   = document.getElementById('rc-direccion').value.trim();
   const repartidor  = document.getElementById('rc-repartidor').value;
 
@@ -1231,6 +1289,12 @@ async function enviarReclamo() {
   if (!numero)      { toast('⚠️ Ingresá el número', true); return; }
   if (!tipo)        { toast('⚠️ Seleccioná el tipo', true); return; }
   if (!tara)        { toast('⚠️ Ingresá la tara', true); return; }
+  if (isNaN(Number(tara))) { toast('⚠️ La tara tiene que ser un número', true); return; }
+  if (Number(tara) > 50) {
+    const ok = await preguntarTara(tara);
+    if (!ok) { document.getElementById('rc-tara').focus(); return; }
+    tara = ok; document.getElementById('rc-tara').value = ok.replace('.', ',');
+  }
   if (!repartidor)  { toast('⚠️ Seleccioná el repartidor', true); return; }
 
   const btn = document.getElementById('rc-btn');
