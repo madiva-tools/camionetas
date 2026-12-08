@@ -124,6 +124,10 @@ input.km{font-size:26px;font-weight:700;text-align:center;letter-spacing:1px;col
 .hist-tipo{font-size:11px;font-weight:700;color:#1A5FA8}
 .hist-tipo.p{color:#d9534f}
 .hist-fecha{font-size:11px;color:#94a3b8}
+.hist-fecha.rec-fecha{font-size:14px;font-weight:800;color:#1e293b;background:#fef3c7;border:1px solid #fcd34d;padding:3px 10px;border-radius:8px}
+.tara-box{background:#1e293b;color:#fff;border-radius:9px;padding:4px 12px;line-height:1.1;text-align:center}
+.tara-box small{display:block;font-size:10px;font-weight:700;color:#cbd5e1;letter-spacing:.5px}
+.tara-box b{font-size:20px;font-weight:800}
 .hist-nombre{font-size:14px;font-weight:700;margin-bottom:3px;color:#1a1a2e}
 .hist-detalle{font-size:12px;color:#64748b;display:flex;gap:12px;flex-wrap:wrap}
 .hist-obs{font-size:12px;color:#64748b;margin-top:5px;font-style:italic}
@@ -811,7 +815,7 @@ function filtrar() {
       <div class="hist-item" id="rec-row-${r.fila}" style="border-left:4px solid #1a9e5c">
         <div class="hist-meta">
           <span class="hist-tipo" style="background:#1a9e5c20;color:#1a9e5c">📋 Reclamo</span>
-          <span class="hist-fecha">${r.fecha} ${r.hora}</span>
+          <span class="hist-fecha rec-fecha">📅 ${r.fecha} ${r.hora}</span>
         </div>
         <div class="hist-nombre" style="font-size:14px">${r.direccion}</div>
         <div class="hist-detalle" style="flex-wrap:wrap;gap:6px">
@@ -836,8 +840,8 @@ function filtrar() {
               <input type="number" id="edit-peso-${r.fila}" value="${r.pesoTotal}" step="0.01" style="width:100%;border:1px solid #cbd5e1;border-radius:6px;padding:5px 8px;font-size:13px">
             </div>
             <button onclick="guardarEdicionReclamo(${r.fila})" style="margin-top:12px;background:#2563eb;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer">Guardar</button>
+            <div class="tara-box" style="margin-top:12px"><small>TARA</small><b>${r.tara || '—'}</b> kg</div>
           </div>
-          <div style="font-size:12px;color:#94a3b8;margin-top:4px">Tara: ${r.tara} kg${r.pesoTotal ? ' · Peso total: ' + r.pesoTotal + ' kg' : ''}</div>
         </div>
       </div>`).join('');
     return;
@@ -1057,7 +1061,7 @@ function renderHistReclamos() {
       return `<div class="hist-item" style="border-left:4px solid #e53e3e;margin-bottom:10px">
         <div class="hist-meta">
           <span class="hist-tipo" style="background:#e53e3e20;color:#e53e3e">⏳ Pendiente</span>
-          <span class="hist-fecha">${r.fecha} ${r.hora}</span>
+          <span class="hist-fecha rec-fecha">📅 ${r.fecha} ${r.hora}</span>
         </div>
         <div style="font-weight:700;font-size:14px;margin:4px 0">${r.direccion}</div>
         <div class="hist-detalle" style="flex-wrap:wrap;gap:6px">
@@ -1075,8 +1079,8 @@ function renderHistReclamos() {
             <div><div style="font-size:10px;color:#94a3b8">Peso total</div>
               <input type="text" id="rh-peso-${r.fila}" value="${r.pesoTotal}" inputmode="decimal" style="width:75px;border:1px solid #cbd5e1;border-radius:6px;padding:4px 7px;font-size:13px"></div>
             <button onclick="guardarEdicionReclamoH(${r.fila})" style="background:#2563eb;color:#fff;border:none;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer">Guardar</button>
+            <div class="tara-box"><small>TARA</small><b>${r.tara || '—'}</b> kg</div>
           </div>
-          <div style="font-size:11px;color:#94a3b8;margin-top:4px">Tara: ${r.tara} kg${r.pesoTotal ? ' · Peso: ' + r.pesoTotal + ' kg' : ''}</div>
         </div>
         <button onclick="abrirModalRevisar(${r.fila})" style="margin-top:10px;width:100%;background:#1a9e5c;color:#fff;border:none;border-radius:8px;padding:9px;font-size:13px;font-weight:700;cursor:pointer">✅ Marcar como revisado</button>
       </div>`;
@@ -1084,7 +1088,7 @@ function renderHistReclamos() {
       return `<div class="hist-item" style="border-left:4px solid #1a9e5c;margin-bottom:10px">
         <div class="hist-meta">
           <span class="hist-tipo" style="background:#1a9e5c20;color:#1a9e5c">✅ Revisado</span>
-          <span class="hist-fecha">${r.fecha} ${r.hora}</span>
+          <span class="hist-fecha rec-fecha">📅 ${r.fecha} ${r.hora}</span>
         </div>
         <div style="font-weight:700;font-size:14px;margin:4px 0">${r.direccion}</div>
         <div class="hist-detalle" style="flex-wrap:wrap;gap:6px">
