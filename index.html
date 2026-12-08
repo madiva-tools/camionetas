@@ -128,6 +128,8 @@ input.km{font-size:26px;font-weight:700;text-align:center;letter-spacing:1px;col
 .tara-box{background:#1e293b;color:#fff;border-radius:9px;padding:4px 12px;line-height:1.1;text-align:center}
 .tara-box small{display:block;font-size:10px;font-weight:700;color:#cbd5e1;letter-spacing:.5px}
 .tara-box b{font-size:20px;font-weight:800}
+.tara-box input{width:64px;background:transparent;border:0;border-bottom:2px dashed #64748b;color:#fff;font-size:20px;font-weight:800;text-align:center;padding:0;outline:none}
+.tara-box input:focus{border-bottom-color:#fbbf24}
 .hist-nombre{font-size:14px;font-weight:700;margin-bottom:3px;color:#1a1a2e}
 .hist-detalle{font-size:12px;color:#64748b;display:flex;gap:12px;flex-wrap:wrap}
 .hist-obs{font-size:12px;color:#64748b;margin-top:5px;font-style:italic}
@@ -840,7 +842,7 @@ function filtrar() {
               <input type="number" id="edit-peso-${r.fila}" value="${r.pesoTotal}" step="0.01" style="width:100%;border:1px solid #cbd5e1;border-radius:6px;padding:5px 8px;font-size:13px">
             </div>
             <button onclick="guardarEdicionReclamo(${r.fila})" style="margin-top:12px;background:#2563eb;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer">Guardar</button>
-            <div class="tara-box" style="margin-top:12px"><small>TARA</small><b>${r.tara || '—'}</b> kg</div>
+            <div class="tara-box" style="margin-top:12px"><small>TARA ✏️</small><input type="text" id="edit-tara-${r.fila}" value="${r.tara}" inputmode="decimal"> kg</div>
           </div>
         </div>
       </div>`).join('');
@@ -908,10 +910,11 @@ async function guardarEdicionReclamo(fila) {
   const serie    = document.getElementById('edit-serie-' + fila).value.trim();
   const numero   = document.getElementById('edit-nro-' + fila).value.trim();
   const pesoTotal = document.getElementById('edit-peso-' + fila).value.trim();
+  const tara      = document.getElementById('edit-tara-' + fila).value.trim().replace(',', '.');
   try {
     const res = await fetch(SCRIPT_URL, {
       method: 'POST',
-      body: JSON.stringify({ tipo: 'editar_reclamo', fila, serie, numero, pesoTotal })
+      body: JSON.stringify({ tipo: 'editar_reclamo', fila, serie, numero, pesoTotal, tara })
     });
     const d = await res.json();
     if (d.ok) { toast('✅ Reclamo actualizado'); }
@@ -1079,7 +1082,7 @@ function renderHistReclamos() {
             <div><div style="font-size:10px;color:#94a3b8">Peso total</div>
               <input type="text" id="rh-peso-${r.fila}" value="${r.pesoTotal}" inputmode="decimal" style="width:75px;border:1px solid #cbd5e1;border-radius:6px;padding:4px 7px;font-size:13px"></div>
             <button onclick="guardarEdicionReclamoH(${r.fila})" style="background:#2563eb;color:#fff;border:none;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer">Guardar</button>
-            <div class="tara-box"><small>TARA</small><b>${r.tara || '—'}</b> kg</div>
+            <div class="tara-box"><small>TARA ✏️</small><input type="text" id="rh-tara-${r.fila}" value="${r.tara}" inputmode="decimal"> kg</div>
           </div>
         </div>
         <button onclick="abrirModalRevisar(${r.fila})" style="margin-top:10px;width:100%;background:#1a9e5c;color:#fff;border:none;border-radius:8px;padding:9px;font-size:13px;font-weight:700;cursor:pointer">✅ Marcar como revisado</button>
@@ -1170,16 +1173,17 @@ async function guardarEdicionReclamoH(fila) {
   const serie     = document.getElementById('rh-serie-' + fila).value.trim();
   const numero    = document.getElementById('rh-nro-' + fila).value.trim();
   const pesoTotal = document.getElementById('rh-peso-' + fila).value.trim().replace(',', '.');
+  const tara      = document.getElementById('rh-tara-' + fila).value.trim().replace(',', '.');
   try {
     const res = await fetch(SCRIPT_URL, {
       method: 'POST',
-      body: JSON.stringify({ tipo: 'editar_reclamo', fila, serie, numero, pesoTotal })
+      body: JSON.stringify({ tipo: 'editar_reclamo', fila, serie, numero, pesoTotal, tara })
     });
     const d = await res.json();
     if (d.ok) {
       toast('✅ Reclamo actualizado');
       const rec = reclamosData.find(r => r.fila === fila);
-      if (rec) { rec.serie = serie; rec.numero = numero; rec.pesoTotal = pesoTotal; }
+      if (rec) { rec.serie = serie; rec.numero = numero; rec.pesoTotal = pesoTotal; rec.tara = tara; }
     } else { toast('❌ Error al guardar', true); }
   } catch(e) { toast('❌ Sin conexión', true); }
 }
