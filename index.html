@@ -125,6 +125,7 @@ input.km{font-size:26px;font-weight:700;text-align:center;letter-spacing:1px;col
 .hist-tipo.p{color:#d9534f}
 .hist-fecha{font-size:11px;color:#94a3b8}
 .hist-fecha.rec-fecha{font-size:14px;font-weight:800;color:#1e293b;background:#fef3c7;border:1px solid #fcd34d;padding:3px 10px;border-radius:8px}
+.hist-fecha.rec-fecha.rev-fecha{background:#dcfce7;border-color:#86efac;color:#14532d}
 .tara-box{background:#1e293b;color:#fff;border-radius:9px;padding:4px 12px;line-height:1.1;text-align:center}
 .tara-box small{display:block;font-size:10px;font-weight:700;color:#cbd5e1;letter-spacing:.5px}
 .tara-box b{font-size:20px;font-weight:800}
@@ -151,7 +152,7 @@ input.km{font-size:26px;font-weight:700;text-align:center;letter-spacing:1px;col
     <circle cx="21.5" cy="23.5" r="2" fill="#fff"/>
     <rect x="12" y="10" width="8" height="2" rx="1" fill="#fff"/>
   </svg>
-  <div><h1 id="header-titulo">Control Camionetas</h1><p>MADIVA S.R.L. · v08/12 b</p></div>
+  <div><h1 id="header-titulo">Control Camionetas</h1><p>MADIVA S.R.L. · v08/12 d</p></div>
 </header>
 
 <!-- SECCIÓN CAMIONETAS -->
@@ -594,7 +595,7 @@ input.km{font-size:26px;font-weight:700;text-align:center;letter-spacing:1px;col
     Problema
   </button>
   <button class="tab" onclick="showPage('rec',this)">
-    <div class="tab-dot" style="background:#1a9e5c"></div>
+    <div class="tab-dot"></div>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
     Reclamos
   </button>
@@ -1133,15 +1134,15 @@ function renderHistReclamos() {
       return `<div class="hist-item" style="border-left:4px solid #1a9e5c;margin-bottom:10px">
         <div class="hist-meta">
           <span class="hist-tipo" style="background:#1a9e5c20;color:#1a9e5c">✅ Revisado</span>
-          <span class="hist-fecha rec-fecha">📅 ${r.fecha} ${r.hora}</span>
+          <span class="hist-fecha rec-fecha rev-fecha">✅ ${fmtFechaRev(r.fechaRevisado) || '—'}</span>
         </div>
-        <div style="font-weight:700;font-size:14px;margin:4px 0">${r.direccion}</div>
+        <div style="font-weight:700;font-size:14px;margin:4px 0">${r.direccion} <span style="font-weight:500;font-size:12px;color:#94a3b8">(recibido ${r.fecha} ${r.hora})</span></div>
         <div class="hist-detalle" style="flex-wrap:wrap;gap:6px">
           ${r.repartidor ? `<span>👤 ${r.repartidor.split(',')[0]}</span>` : ''}
           <span>🏷️ ${r.color} · ${r.tipoEnvase}</span>
         </div>
         <div style="margin-top:6px;font-size:12px;color:#1a9e5c;font-weight:600">
-          Revisado por ${r.revisadoPor} · ${fmtFechaRev(r.fechaRevisado)}
+          Revisado por ${r.revisadoPor}
         </div>
         ${r.serie || r.numero ? `<div style="font-size:12px;color:#64748b;margin-top:2px">Serie: ${r.serie} · Nro: ${r.numero}${r.pesoTotal ? ' · Peso: ' + r.pesoTotal + ' kg' : ''}${r.tara ? ' · Tara: ' + r.tara + ' kg' : ''}</div>` : ''}
       </div>`;
@@ -1408,12 +1409,12 @@ function resaltar(txt,ws){if(!ws.length)return esc(txt);const t=norm(txt),m=new 
  let o='';for(let j=0;j<txt.length;j++){if(m[j]&&!(j>0&&m[j-1]))o+='<mark>';o+=esc(txt[j]);if(m[j]&&!m[j+1])o+='</mark>'}return o}
 function render(){const ws=norm($q.value.trim()).split(/\s+/).filter(Boolean);
  let r=items.filter(it=>(filtro==='todos'||it.tipo===filtro)&&ws.every(w=>it.k.includes(w)));
- if(ws.length)r.sort((a,b)=>(norm(a.corto).startsWith(ws[0])?0:1)-(norm(b.corto).startsWith(ws[0])?0:1)||a.n.localeCompare(b.n,'es'));
+ r.sort((a,b)=>(ws.length?(norm(a.corto).startsWith(ws[0])?0:1)-(norm(b.corto).startsWith(ws[0])?0:1):0)||a.corto.localeCompare(b.corto,'es',{numeric:true}));
  $c.textContent=r.length+(r.length===1?' resultado':' resultados');
  if(!r.length){$l.innerHTML='<div class="bar-empty">No se encontró “'+esc($q.value)+'”</div>';return}
  $l.innerHTML=r.map(it=>{const c=it.la.toFixed(6)+', '+it.lo.toFixed(6),url='https://www.google.com/maps?q='+it.la+','+it.lo;
-  return '<div class="bar-card'+(it.tipo==='edificio'?' ed':'')+'"><div class="bar-name">'+resaltar(it.n,ws)+'<span class="bar-tag">'+(it.tipo==='edificio'?'Edificio':'Barrio')+'</span></div>'+
-  '<div class="bar-coord">'+c+'</div><div class="bar-btns"><a class="bar-maps" href="'+url+'" target="_blank" rel="noopener">🗺️ Abrir en Maps</a></div></div>'}).join('')}
+  return '<div class="bar-card'+(it.tipo==='edificio'?' ed':'')+'"><div class="bar-name">'+resaltar(it.corto,ws)+'<span class="bar-tag">'+(it.tipo==='edificio'?'Edificio':'Barrio')+'</span></div>'+
+  '<div class="bar-btns"><a class="bar-maps" href="'+url+'" target="_blank" rel="noopener">🗺️ Abrir en Maps</a></div></div>'}).join('')}
 $q.addEventListener('input',render);
 document.querySelectorAll('.bar-chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('.bar-chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');filtro=b.dataset.f;render()});
 $l.addEventListener('click',e=>{const b=e.target.closest('.bar-copy');if(!b)return;const t=b.dataset.c;
