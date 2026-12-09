@@ -142,7 +142,15 @@ input.km{font-size:26px;font-weight:700;text-align:center;letter-spacing:1px;col
 #bar-riogas{position:fixed;left:0;right:0;bottom:72px;z-index:50;display:flex;gap:8px;padding:10px 16px;background:rgba(240,244,248,.95);box-shadow:0 -2px 10px rgba(0,0,0,.1)}
 .bar-riogas-btn{flex:1;background:#7c3aed;color:#fff;border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:800;cursor:pointer}
 .bar-riogas-x{background:#e2e8f0;color:#334155;border:none;border-radius:12px;padding:0 16px;font-size:18px;font-weight:700;cursor:pointer}
+.btn-mail-riogas{width:100%;background:#fff;color:#4c1d95;border:2px solid #7c3aed;border-radius:12px;padding:13px;font-size:15px;font-weight:800;cursor:pointer}
 .btn-riogas{width:100%;background:#7c3aed;color:#fff;border:none;border-radius:10px;padding:11px;font-size:14px;font-weight:800;cursor:pointer;margin-top:2px}
+.peso-box{background:#1A5FA8;color:#fff;border-radius:9px;padding:4px 12px;line-height:1.1;text-align:center}
+.peso-box small{display:block;font-size:10px;font-weight:700;color:#bfdbfe;letter-spacing:.5px}
+.peso-box b{font-size:20px;font-weight:800}
+.peso-box input{width:70px;background:transparent;border:0;border-bottom:2px dashed #93c5fd;color:#fff;font-size:20px;font-weight:800;text-align:center;padding:0;outline:none}
+.peso-box input::placeholder{color:#93c5fd}
+.peso-box input:focus{border-bottom-color:#fbbf24}
+.peso-box.ro,.tara-box.ro{flex:1;padding:6px 12px}
 .tara-box{background:#1e293b;color:#fff;border-radius:9px;padding:4px 12px;line-height:1.1;text-align:center}
 .tara-box small{display:block;font-size:10px;font-weight:700;color:#cbd5e1;letter-spacing:.5px}
 .tara-box b{font-size:20px;font-weight:800}
@@ -169,7 +177,7 @@ input.km{font-size:26px;font-weight:700;text-align:center;letter-spacing:1px;col
     <circle cx="21.5" cy="23.5" r="2" fill="#fff"/>
     <rect x="12" y="10" width="8" height="2" rx="1" fill="#fff"/>
   </svg>
-  <div><h1 id="header-titulo">Control Camionetas</h1><p>MADIVA S.R.L. · v08/12 h</p></div>
+  <div><h1 id="header-titulo">Control Camionetas</h1><p>MADIVA S.R.L. · v09/12 a</p></div>
 </header>
 
 <!-- SECCIÓN CAMIONETAS -->
@@ -573,6 +581,7 @@ input.km{font-size:26px;font-weight:700;text-align:center;letter-spacing:1px;col
     <!-- Filtros Revisados -->
     <div id="rc-filtros-rev" style="display:none;padding:10px 16px 0">
       <div style="display:flex;gap:4px;background:#f0f4f8;border-radius:8px;padding:3px">
+        <button id="rcfr-hoy" onclick="cambiarFiltroRev('hoy')" style="flex:1;padding:6px 4px;border:none;border-radius:6px;font-size:12px;font-weight:700;background:transparent;color:#64748b;cursor:pointer">Hoy</button>
         <button id="rcfr-sem" onclick="cambiarFiltroRev('sem')" style="flex:1;padding:6px 4px;border:none;border-radius:6px;font-size:12px;font-weight:700;background:#1a9e5c;color:#fff;cursor:pointer">Esta semana</button>
         <button id="rcfr-mes" onclick="cambiarFiltroRev('mes')" style="flex:1;padding:6px 4px;border:none;border-radius:6px;font-size:12px;font-weight:700;background:transparent;color:#64748b;cursor:pointer">Este mes</button>
         <button id="rcfr-tod" onclick="cambiarFiltroRev('tod')" style="flex:1;padding:6px 4px;border:none;border-radius:6px;font-size:12px;font-weight:700;background:transparent;color:#64748b;cursor:pointer">Todos</button>
@@ -1021,6 +1030,7 @@ function cambiarEstadoHist(estado) {
   document.getElementById('rhtab-env').style.background = estado === 'env' ? '#7c3aed' : 'transparent';
   document.getElementById('rhtab-env').style.color = estado === 'env' ? '#fff' : '#64748b';
   document.getElementById('rc-filtros-rev').style.display = estado !== 'pend' ? '' : 'none';
+  if (estado !== 'pend') { cambiarFiltroRev(estado === 'env' ? 'hoy' : 'sem'); return; }
   renderHistReclamos();
 }
 
@@ -1036,9 +1046,9 @@ function cambiarFiltroRec(f) {
 
 function cambiarFiltroRev(f) {
   recFiltroRev = f;
-  ['sem','mes','tod'].forEach(x => {
+  ['hoy','sem','mes','tod'].forEach(x => {
     const b = document.getElementById('rcfr-' + x);
-    b.style.background = x === f ? '#1a9e5c' : 'transparent';
+    b.style.background = x === f ? (recEstado === 'env' ? '#7c3aed' : '#1a9e5c') : 'transparent';
     b.style.color = x === f ? '#fff' : '#64748b';
   });
   renderHistReclamos();
@@ -1147,8 +1157,7 @@ function renderHistReclamos() {
         <div style="margin-top:8px;padding-top:8px;border-top:1px solid #fee2e2">
           <div style="font-size:11px;color:#94a3b8;margin-bottom:5px">✏️ Corregir si hace falta:</div>
           <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
-            <div><div style="font-size:10px;color:#94a3b8">Peso total</div>
-              <input type="text" id="rh-peso-${r.fila}" value="${r.pesoTotal}" inputmode="decimal" style="width:80px;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;font-size:15px;font-weight:700"></div>
+            <div class="peso-box"><small>PESO TOTAL ✏️</small><input type="text" id="rh-peso-${r.fila}" value="${r.pesoTotal}" inputmode="decimal" placeholder="—"> kg</div>
             <div class="tara-box"><small>TARA ✏️</small><input type="text" id="rh-tara-${r.fila}" value="${r.tara}" inputmode="decimal"> kg</div>
           </div>
         </div>
@@ -1172,7 +1181,7 @@ function renderHistReclamos() {
           Revisado por ${r.revisadoPor}
         </div>
         <div class="serie-nro"><span>SERIE</span><b>${r.serie || '—'}</b><span>NRO</span><b>${r.numero || '—'}</b></div>
-        ${r.pesoTotal || r.tara ? `<div style="font-size:12px;color:#64748b;margin-top:4px">${r.pesoTotal ? 'Peso: ' + r.pesoTotal + ' kg' : ''}${r.pesoTotal && r.tara ? ' · ' : ''}${r.tara ? 'Tara: ' + r.tara + ' kg' : ''}</div>` : ''}
+        <div style="display:flex;gap:8px;margin-top:8px"><div class="peso-box ro"><small>PESO TOTAL</small><b>${r.pesoTotal || '—'}</b> kg</div><div class="tara-box ro"><small>TARA</small><b>${r.tara || '—'}</b> kg</div></div>
       </div>`;
     }
   };
@@ -1191,9 +1200,11 @@ function renderHistReclamos() {
     const env = recEstado === 'env';
     window._gruposRev = grupos;
     if (!lista.length) { el.innerHTML = '<div class="hist-empty">' + (env ? 'Todavía no hay reclamos enviados a Riogas' : 'Sin reclamos para este filtro') + '</div>'; return; }
-    el.innerHTML = `<div class="rev-total${env ? ' env' : ''}">${env ? '📦' : '✅'} Total: <b>${lista.length}</b> ${env ? 'enviado' : 'revisado'}${lista.length === 1 ? '' : 's'}</div>` +
+    window._listaEnv = env ? lista : null;
+    el.innerHTML = `<div class="rev-total${env ? ' env' : ''}">${env ? '📦' : '✅'} Total: <b>${lista.length}</b> ${env ? 'enviado' : 'revisado'}${lista.length === 1 ? '' : 's'}${env && rango === 'hoy' ? ' hoy' : ''}</div>` +
+      (env ? `<button class="btn-mail-riogas" onclick="abrirModalMailRiogas()">📧 Enviar planilla a Riogas (${lista.length})</button>` : '') +
       grupos.map((g, gi) => `<div class="rev-dia${env ? ' env' : ''}"><span>📅 ${g.d ? dias[g.d.getDay()] + ' ' : ''}${g.k}</span><b>${g.items.length}</b></div>` +
-        (env ? '' : `<button class="btn-sel-dia" onclick="selDia(${gi})">${g.items.every(r => selRiogas.has(r.fila)) ? '☑️ Quitar selección del día' : '☐ Seleccionar los ' + g.items.length + ' de este día'}</button>`) +
+        (env ? '' : `<button class="btn-sel-dia" onclick="selDia(${gi})">${g.items.every(r => selRiogas.has(r.fila)) ? '☑️ Quitar selección del día' : (g.items.length === 1 ? '☐ Seleccionar el de este día' : '☐ Seleccionar los ' + g.items.length + ' de este día')}</button>`) +
         g.items.map(cardHtml).join('')).join('');
   } else {
     el.innerHTML = lista.map(cardHtml).join('');
@@ -1219,6 +1230,47 @@ function actualizarBarraRiogas() {
   if (!visible) { if (bar) bar.remove(); return; }
   if (!bar) { bar = document.createElement('div'); bar.id = 'bar-riogas'; document.body.appendChild(bar); }
   bar.innerHTML = `<button onclick="selRiogas.clear();renderHistReclamos()" class="bar-riogas-x">✕</button><button onclick="abrirModalRiogas()" class="bar-riogas-btn">📦 Enviar a Riogas (${selRiogas.size})</button>`;
+}
+
+// MAIL CON PLANILLA A RIOGAS
+const MAIL_RIOGAS_TXT = 'riogaspaysandu@adinet.com.uy';
+function abrirModalMailRiogas() {
+  const items = window._listaEnv || [];
+  if (!items.length) return;
+  const m = document.createElement('div');
+  m.id = 'modal-mail-riogas';
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;display:flex;align-items:flex-end';
+  m.innerHTML = `<div style="background:#fff;width:100%;border-radius:20px 20px 0 0;padding:24px 20px 36px;max-width:480px;margin:0 auto">
+    <div style="font-weight:800;font-size:17px;color:#4c1d95;margin-bottom:6px">📧 Enviar planilla a Riogas</div>
+    <div style="font-size:14px;color:#475569;margin-bottom:6px">Se genera una planilla Excel con <b>${items.length} reclamo${items.length === 1 ? '' : 's'}</b> y se manda a:</div>
+    <div style="font-size:15px;font-weight:800;color:#1e293b;background:#f1f5f9;border-radius:8px;padding:8px 10px;margin-bottom:14px">${MAIL_RIOGAS_TXT}</div>
+    <label style="font-size:12px;color:#64748b;font-weight:700">Clave</label>
+    <input type="password" id="mail-riogas-pin" inputmode="numeric" placeholder="Clave de dirección" style="width:100%;margin:4px 0 16px;font-size:18px;padding:10px 12px;border:2px solid #c4b5fd;border-radius:10px">
+    <div style="display:flex;gap:10px">
+      <button onclick="document.getElementById('modal-mail-riogas').remove()" style="flex:1;background:#f0f4f8;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;color:#64748b">Cancelar</button>
+      <button id="btn-conf-mail" onclick="confirmarMailRiogas()" style="flex:2;background:#7c3aed;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:800;color:#fff">📧 Enviar mail</button>
+    </div></div>`;
+  document.body.appendChild(m);
+  m.addEventListener('click', e => { if (e.target === m) m.remove(); });
+}
+
+async function confirmarMailRiogas() {
+  const items = window._listaEnv || [];
+  const pin = document.getElementById('mail-riogas-pin').value.trim();
+  if (!pin) { toast('⚠️ Ingresá la clave', true); return; }
+  const btn = document.getElementById('btn-conf-mail');
+  btn.disabled = true; btn.textContent = 'Enviando…';
+  try {
+    const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ tipo: 'mail_riogas', filas: items.map(r => r.fila), pin }) });
+    const d = await res.json();
+    if (d.ok) {
+      document.getElementById('modal-mail-riogas').remove();
+      toast('📧 Planilla enviada a Riogas');
+    } else {
+      btn.disabled = false; btn.textContent = '📧 Enviar mail';
+      toast(d.error === 'pin' ? '❌ Clave incorrecta' : '❌ No se pudo enviar: ' + (d.error || ''), true);
+    }
+  } catch(e) { btn.disabled = false; btn.textContent = '📧 Enviar mail'; toast('❌ Sin conexión', true); }
 }
 
 // ENVIAR A RIOGAS (solo dirección, con clave)
@@ -1268,7 +1320,7 @@ async function confirmarRiogas() {
 function abrirModalRevisar(fila) {
   const pesoIn = document.getElementById('rh-peso-' + fila);
   if (pesoIn && !pesoIn.value.trim()) {
-    pesoIn.style.border = '2px solid #e53e3e'; pesoIn.style.background = '#fff5f5'; pesoIn.focus();
+    pesoIn.parentElement.style.background = '#e53e3e'; pesoIn.parentElement.style.boxShadow = '0 0 0 3px #fecaca'; pesoIn.focus();
     toast('⚠️ Completá el peso total antes de revisar', true);
     return;
   }
