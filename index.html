@@ -151,6 +151,11 @@ input.km{font-size:26px;font-weight:700;text-align:center;letter-spacing:1px;col
 .peso-box input::placeholder{color:#93c5fd}
 .peso-box input:focus{border-bottom-color:#fbbf24}
 .peso-box.ro,.tara-box.ro{flex:1;padding:6px 12px}
+.filtro-nombre{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #fecaca;border-radius:12px;padding:6px 6px 6px 12px}
+.filtro-nombre>span{font-size:13px;font-weight:800;color:#b91c1c;white-space:nowrap}
+.rev-total.pend{background:#e53e3e}
+.env-toggle{width:100%;cursor:pointer;font-family:inherit;text-align:left;margin-top:8px;padding:14px 14px}
+.env-toggle span{font-size:16px}
 .tara-box{background:#1e293b;color:#fff;border-radius:9px;padding:4px 12px;line-height:1.1;text-align:center}
 .tara-box small{display:block;font-size:10px;font-weight:700;color:#cbd5e1;letter-spacing:.5px}
 .tara-box b{font-size:20px;font-weight:800}
@@ -177,7 +182,7 @@ input.km{font-size:26px;font-weight:700;text-align:center;letter-spacing:1px;col
     <circle cx="21.5" cy="23.5" r="2" fill="#fff"/>
     <rect x="12" y="10" width="8" height="2" rx="1" fill="#fff"/>
   </svg>
-  <div><h1 id="header-titulo">Control Camionetas</h1><p>MADIVA S.R.L. · v09/12 a</p></div>
+  <div><h1 id="header-titulo">Control Camionetas</h1><p>MADIVA S.R.L. · v17/12 c</p></div>
 </header>
 
 <!-- SECCIÓN CAMIONETAS -->
@@ -545,35 +550,10 @@ input.km{font-size:26px;font-weight:700;text-align:center;letter-spacing:1px;col
 
     <!-- Filtros Pendientes -->
     <div id="rc-filtros-pend" style="padding:10px 16px 0">
-      <div style="display:flex;gap:8px">
-        <div style="flex:1">
-          <div style="display:flex;gap:4px;background:#f0f4f8;border-radius:8px;padding:3px">
-            <button id="rcf-hoy" onclick="cambiarFiltroRec('hoy')" style="flex:1;padding:6px 4px;border:none;border-radius:6px;font-size:12px;font-weight:700;background:#2563eb;color:#fff;cursor:pointer">Hoy</button>
-            <button id="rcf-sem" onclick="cambiarFiltroRec('sem')" style="flex:1;padding:6px 4px;border:none;border-radius:6px;font-size:12px;font-weight:700;background:transparent;color:#64748b;cursor:pointer">Semana</button>
-            <button id="rcf-tod" onclick="cambiarFiltroRec('tod')" style="flex:1;padding:6px 4px;border:none;border-radius:6px;font-size:12px;font-weight:700;background:transparent;color:#64748b;cursor:pointer">Todos</button>
-          </div>
-        </div>
-        <div style="flex:1">
-          <div class="sel-wrap">
-            <select id="rc-f-repartidor" onchange="renderHistReclamos()">
-              <option value="">Todos</option>
-              <option>ETCHECOPAR, NATALIA</option>
-              <option>MIRANDA, MAURO</option>
-              <option>ROMAÑUK, MAURO</option>
-              <option>SILVA, OMAR</option>
-              <option>MACHIN, MARCELO</option>
-              <option>OSORES, GABRIEL</option>
-              <option>ALVAREZ, MARIO</option>
-              <option>RUIZ DIAZ, DIEGO</option>
-              <option>ARCE, DANIEL</option>
-              <option>PINTOS, JENRY</option>
-              <option>SOLLA, WALTER</option>
-              <option>FERRERO, FRANCO</option>
-              <option>DE LOS SANTOS, CARLOS</option>
-              <option>BARRETO, NICHOLAS</option>
-          <option>PIRICOV, PABLO</option>
-            </select>
-          </div>
+      <div class="filtro-nombre">
+        <span>👤 Repartidor</span>
+        <div class="sel-wrap" style="flex:1">
+          <select id="rc-f-repartidor" onchange="renderHistReclamos()"><option value="">Todos</option></select>
         </div>
       </div>
     </div>
@@ -582,8 +562,8 @@ input.km{font-size:26px;font-weight:700;text-align:center;letter-spacing:1px;col
     <div id="rc-filtros-rev" style="display:none;padding:10px 16px 0">
       <div style="display:flex;gap:4px;background:#f0f4f8;border-radius:8px;padding:3px">
         <button id="rcfr-hoy" onclick="cambiarFiltroRev('hoy')" style="flex:1;padding:6px 4px;border:none;border-radius:6px;font-size:12px;font-weight:700;background:transparent;color:#64748b;cursor:pointer">Hoy</button>
-        <button id="rcfr-sem" onclick="cambiarFiltroRev('sem')" style="flex:1;padding:6px 4px;border:none;border-radius:6px;font-size:12px;font-weight:700;background:#1a9e5c;color:#fff;cursor:pointer">Esta semana</button>
-        <button id="rcfr-mes" onclick="cambiarFiltroRev('mes')" style="flex:1;padding:6px 4px;border:none;border-radius:6px;font-size:12px;font-weight:700;background:transparent;color:#64748b;cursor:pointer">Este mes</button>
+        <button id="rcfr-d7" onclick="cambiarFiltroRev('d7')" style="flex:1;padding:6px 4px;border:none;border-radius:6px;font-size:12px;font-weight:700;background:#1a9e5c;color:#fff;cursor:pointer">Últimos 7 días</button>
+        <button id="rcfr-d30" onclick="cambiarFiltroRev('d30')" style="flex:1;padding:6px 4px;border:none;border-radius:6px;font-size:12px;font-weight:700;background:transparent;color:#64748b;cursor:pointer">Últimos 30 días</button>
         <button id="rcfr-tod" onclick="cambiarFiltroRev('tod')" style="flex:1;padding:6px 4px;border:none;border-radius:6px;font-size:12px;font-weight:700;background:transparent;color:#64748b;cursor:pointer">Todos</button>
       </div>
     </div>
@@ -996,7 +976,7 @@ document.getElementById('rc-foto-input').addEventListener('change', function(e) 
 let reclamosData = [];
 let recEstado = 'pend';   // 'pend' | 'rev'
 let recFiltroPend = 'hoy';
-let recFiltroRev = 'sem';
+let recFiltroRev = 'd7';
 
 function mostrarVistaRec(v) {
   try { sessionStorage.setItem('cam_rec_vista', v); } catch(e) {}
@@ -1030,14 +1010,27 @@ function cambiarEstadoHist(estado) {
   document.getElementById('rhtab-env').style.background = estado === 'env' ? '#7c3aed' : 'transparent';
   document.getElementById('rhtab-env').style.color = estado === 'env' ? '#fff' : '#64748b';
   document.getElementById('rc-filtros-rev').style.display = estado !== 'pend' ? '' : 'none';
-  if (estado !== 'pend') { cambiarFiltroRev(estado === 'env' ? 'hoy' : 'sem'); return; }
+  if (estado !== 'pend') { cambiarFiltroRev(estado === 'env' ? 'hoy' : 'd7'); return; }
   renderHistReclamos();
+}
+
+// opciones del filtro por repartidor: solo quienes tienen pendientes, con la cantidad
+function actualizarOpcionesRepartidor(pendientes) {
+  const sel = document.getElementById('rc-f-repartidor');
+  if (!sel) return;
+  const actual = sel.value;
+  const cuenta = {};
+  pendientes.forEach(r => { const n = r.repartidor || 'Sin nombre'; cuenta[n] = (cuenta[n] || 0) + 1; });
+  const nombres = Object.keys(cuenta).sort((a, b) => a.localeCompare(b, 'es'));
+  if (actual && !cuenta[actual]) { cuenta[actual] = 0; nombres.push(actual); }
+  sel.innerHTML = `<option value="">Todos (${pendientes.length})</option>` +
+    nombres.map(n => `<option value="${n}"${n === actual ? ' selected' : ''}>${n} (${cuenta[n]})</option>`).join('');
 }
 
 function cambiarFiltroRec(f) {
   recFiltroPend = f;
-  ['hoy','sem','tod'].forEach(x => {
-    const b = document.getElementById('rcf-' + x);
+  ['hoy','d7','tod'].forEach(x => {
+    const b = document.getElementById('rcf-' + x); if (!b) return;
     b.style.background = x === f ? '#2563eb' : 'transparent';
     b.style.color = x === f ? '#fff' : '#64748b';
   });
@@ -1046,7 +1039,7 @@ function cambiarFiltroRec(f) {
 
 function cambiarFiltroRev(f) {
   recFiltroRev = f;
-  ['hoy','sem','mes','tod'].forEach(x => {
+  ['hoy','d7','d30','tod'].forEach(x => {
     const b = document.getElementById('rcfr-' + x);
     b.style.background = x === f ? (recEstado === 'env' ? '#7c3aed' : '#1a9e5c') : 'transparent';
     b.style.color = x === f ? '#fff' : '#64748b';
@@ -1087,6 +1080,10 @@ function enRangoFecha(fechaStr, rango) {
   const hoy = new Date(); hoy.setHours(0,0,0,0);
   if (rango === 'hoy') {
     return f >= hoy;
+  } else if (rango === 'd7' || rango === 'd30') {
+    const desde = new Date(hoy);
+    desde.setDate(hoy.getDate() - (rango === 'd7' ? 6 : 29));   // hoy incluido
+    return f >= desde;
   } else if (rango === 'sem') {
     const lunes = new Date(hoy);
     lunes.setDate(hoy.getDate() - hoy.getDay() + (hoy.getDay() === 0 ? -6 : 1));
@@ -1122,7 +1119,7 @@ function renderHistReclamos() {
   // filtro fecha
   const rango = recEstado === 'pend' ? recFiltroPend : recFiltroRev;
   if (recEstado === 'pend') {
-    lista = lista.filter(r => enRangoFecha(r.fecha, rango));
+    actualizarOpcionesRepartidor(lista);
   } else {
     // Revisados: se filtran y ordenan por FECHA DE REVISIÓN (más reciente primero)
     lista = lista.filter(r => enRangoFecha(fechaClave(r), rango));
@@ -1202,16 +1199,23 @@ function renderHistReclamos() {
     if (!lista.length) { el.innerHTML = '<div class="hist-empty">' + (env ? 'Todavía no hay reclamos enviados a Riogas' : 'Sin reclamos para este filtro') + '</div>'; return; }
     window._listaEnv = env ? lista : null;
     el.innerHTML = `<div class="rev-total${env ? ' env' : ''}">${env ? '📦' : '✅'} Total: <b>${lista.length}</b> ${env ? 'enviado' : 'revisado'}${lista.length === 1 ? '' : 's'}${env && rango === 'hoy' ? ' hoy' : ''}</div>` +
-      (env ? `<button class="btn-mail-riogas" onclick="abrirModalMailRiogas()">📧 Enviar planilla a Riogas (${lista.length})</button>` : '') +
-      grupos.map((g, gi) => `<div class="rev-dia${env ? ' env' : ''}"><span>📅 ${g.d ? dias[g.d.getDay()] + ' ' : ''}${g.k}</span><b>${g.items.length}</b></div>` +
-        (env ? '' : `<button class="btn-sel-dia" onclick="selDia(${gi})">${g.items.every(r => selRiogas.has(r.fila)) ? '☑️ Quitar selección del día' : (g.items.length === 1 ? '☐ Seleccionar el de este día' : '☐ Seleccionar los ' + g.items.length + ' de este día')}</button>`) +
+      (env && rango === 'hoy' ? `<button class="btn-mail-riogas" onclick="abrirModalMailRiogas(-1)">📧 Enviar planilla de hoy a Riogas (${lista.length})</button>` : '') +
+      grupos.map((g, gi) => env
+        ? `<button class="rev-dia env env-toggle" onclick="toggleDiaEnv('${g.k}')"><span>${envAbiertos.has(g.k) ? '▾' : '▸'} 📅 ${g.d ? dias[g.d.getDay()] + ' ' : ''}${g.k}</span><b>${g.items.length}</b></button>` +
+          (envAbiertos.has(g.k) ? `<button class="btn-mail-riogas" onclick="abrirModalMailRiogas(${gi})">📧 Enviar planilla del ${g.k} a Riogas (${g.items.length})</button>` + g.items.map(cardHtml).join('') : '')
+        : `<div class="rev-dia"><span>📅 ${g.d ? dias[g.d.getDay()] + ' ' : ''}${g.k}</span><b>${g.items.length}</b></div>` +
+        (`<button class="btn-sel-dia" onclick="selDia(${gi})">${g.items.every(r => selRiogas.has(r.fila)) ? '☑️ Quitar selección del día' : (g.items.length === 1 ? '☐ Seleccionar el de este día' : '☐ Seleccionar los ' + g.items.length + ' de este día')}</button>`) +
         g.items.map(cardHtml).join('')).join('');
   } else {
-    el.innerHTML = lista.map(cardHtml).join('');
+    el.innerHTML = (lista.length ? `<div class="rev-total pend">⏳ <b>${lista.length}</b> pendiente${lista.length === 1 ? '' : 's'}${repFiltro ? ' de ' + repFiltro.split(',')[0] : ''}</div>` : '') + lista.map(cardHtml).join('');
   }
   actualizarBarraRiogas();
 
 }
+
+// ENVIADOS: días plegados, se abren al tocar
+const envAbiertos = new Set();
+function toggleDiaEnv(k) { envAbiertos.has(k) ? envAbiertos.delete(k) : envAbiertos.add(k); renderHistReclamos(); }
 
 // SELECCIÓN PARA ENVIAR A RIOGAS
 const selRiogas = new Set();
@@ -1234,8 +1238,9 @@ function actualizarBarraRiogas() {
 
 // MAIL CON PLANILLA A RIOGAS
 const MAIL_RIOGAS_TXT = 'riogaspaysandu@adinet.com.uy';
-function abrirModalMailRiogas() {
-  const items = window._listaEnv || [];
+function abrirModalMailRiogas(gi) {
+  const items = gi >= 0 ? (((window._gruposRev || [])[gi] || {}).items || []) : (window._listaEnv || []);
+  window._itemsMail = items;
   if (!items.length) return;
   const m = document.createElement('div');
   m.id = 'modal-mail-riogas';
@@ -1255,7 +1260,7 @@ function abrirModalMailRiogas() {
 }
 
 async function confirmarMailRiogas() {
-  const items = window._listaEnv || [];
+  const items = window._itemsMail || [];
   const pin = document.getElementById('mail-riogas-pin').value.trim();
   if (!pin) { toast('⚠️ Ingresá la clave', true); return; }
   const btn = document.getElementById('btn-conf-mail');
