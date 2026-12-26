@@ -161,6 +161,17 @@ input.km{font-size:26px;font-weight:700;text-align:center;letter-spacing:1px;col
 .tara-box b{font-size:20px;font-weight:800}
 .tara-box input{width:64px;background:transparent;border:0;border-bottom:2px dashed #64748b;color:#fff;font-size:20px;font-weight:800;text-align:center;padding:0;outline:none}
 .tara-box input:focus{border-bottom-color:#fbbf24}
+.falta-box{border-radius:9px;padding:4px 12px;line-height:1.1;text-align:center;background:#dc2626;color:#fff}
+.falta-box small{display:block;font-size:10px;font-weight:700;color:#fecaca;letter-spacing:.5px}
+.falta-box b{font-size:20px;font-weight:800}
+.falta-box.ok{background:#16a34a}.falta-box.ok small{color:#bbf7d0}
+.falta-box.ro{flex:1;padding:6px 12px}
+.filtro-kg{display:flex;align-items:center;gap:4px;background:#fff;border:2px solid #e2e8f0;border-radius:12px;padding:4px 4px 4px 10px}
+.filtro-kg>span{font-size:13px;font-weight:800;color:#334155;white-space:nowrap;margin-right:4px}
+.filtro-kg button{flex:1;border:none;border-radius:8px;padding:7px 4px;font-size:12px;font-weight:700;background:transparent;color:#64748b;cursor:pointer}
+.filtro-kg button b{font-weight:800}
+#rckg-tod.on{background:#334155;color:#fff}#rckg-falta.on{background:#dc2626;color:#fff}#rckg-sobra.on{background:#16a34a;color:#fff}
+.falta-tot{display:inline-block;background:#dc2626;color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;margin-left:6px}
 .hist-nombre{font-size:14px;font-weight:700;margin-bottom:3px;color:#1a1a2e}
 .hist-detalle{font-size:12px;color:#64748b;display:flex;gap:12px;flex-wrap:wrap}
 .hist-obs{font-size:12px;color:#64748b;margin-top:5px;font-style:italic}
@@ -182,7 +193,7 @@ input.km{font-size:26px;font-weight:700;text-align:center;letter-spacing:1px;col
     <circle cx="21.5" cy="23.5" r="2" fill="#fff"/>
     <rect x="12" y="10" width="8" height="2" rx="1" fill="#fff"/>
   </svg>
-  <div><h1 id="header-titulo">Control Camionetas</h1><p>MADIVA S.R.L. · v17/12 c</p></div>
+  <div><h1 id="header-titulo">Control Camionetas</h1><p>MADIVA S.R.L. · v26/12 a</p></div>
 </header>
 
 <!-- SECCIÓN CAMIONETAS -->
@@ -568,6 +579,16 @@ input.km{font-size:26px;font-weight:700;text-align:center;letter-spacing:1px;col
       </div>
     </div>
 
+    <!-- Filtro por kilos -->
+    <div id="rc-filtro-kg" style="display:none;padding:8px 16px 0">
+      <div class="filtro-kg">
+        <span>⚖️ Kilos</span>
+        <button id="rckg-tod" onclick="cambiarFiltroKg('tod')" class="on">Todos</button>
+        <button id="rckg-falta" onclick="cambiarFiltroKg('falta')">Con faltante</button>
+        <button id="rckg-sobra" onclick="cambiarFiltroKg('sobra')">Con sobrante</button>
+      </div>
+    </div>
+
     <div id="rc-hist-list" style="padding:12px 16px 90px;display:flex;flex-direction:column;gap:10px">
       <div class="hist-empty">Tocá ↻ para cargar</div>
     </div>
@@ -931,6 +952,8 @@ async function guardarEdicionReclamo(fila) {
   const numero   = document.getElementById('edit-nro-' + fila).value.trim();
   const pesoTotal = document.getElementById('edit-peso-' + fila).value.trim();
   const tara      = document.getElementById('edit-tara-' + fila).value.trim().replace(',', '.');
+  const recE = reclamosData.find(r => r.fila === fila) || {};
+  if (taraExcede(tara, recE.tipoEnvase)) { toast('⚠️ La tara no puede pasar de ' + maxTara(recE.tipoEnvase) + ' kg', true); return; }
   try {
     const res = await fetch(SCRIPT_URL, {
       method: 'POST',
@@ -1010,6 +1033,7 @@ function cambiarEstadoHist(estado) {
   document.getElementById('rhtab-env').style.background = estado === 'env' ? '#7c3aed' : 'transparent';
   document.getElementById('rhtab-env').style.color = estado === 'env' ? '#fff' : '#64748b';
   document.getElementById('rc-filtros-rev').style.display = estado !== 'pend' ? '' : 'none';
+  document.getElementById('rc-filtro-kg').style.display = estado !== 'pend' ? '' : 'none';
   if (estado !== 'pend') { cambiarFiltroRev(estado === 'env' ? 'hoy' : 'd7'); return; }
   renderHistReclamos();
 }
@@ -1035,6 +1059,19 @@ function cambiarFiltroRec(f) {
     b.style.color = x === f ? '#fff' : '#64748b';
   });
   renderHistReclamos();
+}
+
+let recFiltroKg = 'tod';
+function cambiarFiltroKg(f) {
+  recFiltroKg = f;
+  ['tod','falta','sobra'].forEach(x => document.getElementById('rckg-' + x).classList.toggle('on', x === f));
+  renderHistReclamos();
+}
+function contarKg(lista) {
+  const nf = lista.filter(r => faltaDe(r) > 0).length, ns = lista.filter(r => { const f = faltaDe(r); return f != null && f < 0; }).length;
+  document.getElementById('rckg-tod').innerHTML = 'Todos <b>' + lista.length + '</b>';
+  document.getElementById('rckg-falta').innerHTML = 'Con faltante <b>' + nf + '</b>';
+  document.getElementById('rckg-sobra').innerHTML = 'Con sobrante <b>' + ns + '</b>';
 }
 
 function cambiarFiltroRev(f) {
@@ -1108,6 +1145,30 @@ async function cargarHistorialReclamos() {
   }
 }
 
+// KILOS FALTANTES: (tara + carga del envase) - peso total
+const CARGA_KG = { 'Garrafa 13 kg': 13, 'Fase Líquida': 43.5, 'Propano': 45, 'Tubo 45 común': 45 };
+const numKg = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isNaN(n) ? null : n; };
+function calcFalta(tipo, tara, peso) {
+  const c = CARGA_KG[tipo], t = numKg(tara), p = numKg(peso);
+  if (c == null || t == null || p == null || !String(peso).trim()) return null;
+  return Math.round((t + c - p) * 100) / 100;
+}
+const faltaDe = r => calcFalta(r.tipoEnvase, r.tara, r.pesoTotal);
+const fmtKg = n => n.toLocaleString('es-UY', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+function faltaBoxHtml(f, ro, id) {
+  const cls = 'falta-box' + (f != null && f <= 0 ? ' ok' : '') + (ro ? ' ro' : '');
+  const txt = f == null ? '—' : fmtKg(Math.abs(f));
+  const lab = f != null && f <= 0 ? (f < 0 ? 'SOBRA' : 'COMPLETA') : 'FALTAN';
+  return `<div class="${cls}"${id ? ` id="${id}"` : ''}><small>${lab}</small><b>${txt}</b> kg</div>`;
+}
+const sumaFalta = arr => arr.reduce((a, r) => { const f = faltaDe(r); return a + (f > 0 ? f : 0); }, 0);
+const faltaTot = arr => { const t = Math.round(sumaFalta(arr) * 100) / 100; return t > 0 ? `<span class="falta-tot">⚖️ faltan ${fmtKg(t)} kg</span>` : ''; };
+function updFalta(fila) {
+  const r = reclamosData.find(x => x.fila === fila); if (!r) return;
+  const f = calcFalta(r.tipoEnvase, document.getElementById('rh-tara-' + fila).value, document.getElementById('rh-peso-' + fila).value);
+  const el = document.getElementById('rh-falta-' + fila); if (el) el.outerHTML = faltaBoxHtml(f, false, 'rh-falta-' + fila);
+}
+
 function renderHistReclamos() {
   const el = document.getElementById('rc-hist-list');
   const repFiltro = document.getElementById('rc-f-repartidor') ? document.getElementById('rc-f-repartidor').value : '';
@@ -1132,6 +1193,11 @@ function renderHistReclamos() {
     lista = lista.filter(r => r.repartidor === repFiltro);
   }
 
+  // filtro por kilos
+  if (recEstado !== 'pend') contarKg(lista);
+  if (recEstado === 'pend') {} else if (recFiltroKg === 'falta') lista = lista.filter(r => faltaDe(r) > 0);
+  else if (recFiltroKg === 'sobra') lista = lista.filter(r => { const f = faltaDe(r); return f != null && f < 0; });
+
   if (!lista.length) {
     el.innerHTML = '<div class="hist-empty">Sin reclamos para este filtro</div>';
     return;
@@ -1154,7 +1220,7 @@ function renderHistReclamos() {
         <div style="margin-top:8px;padding-top:8px;border-top:1px solid #fee2e2">
           <div style="font-size:11px;color:#94a3b8;margin-bottom:5px">✏️ Corregir si hace falta:</div>
           <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
-            <div class="peso-box"><small>PESO TOTAL ✏️</small><input type="text" id="rh-peso-${r.fila}" value="${r.pesoTotal}" inputmode="decimal" placeholder="—"> kg</div>
+            <div class="peso-box"><small>PESO TOTAL ✏️</small><input type="text" id="rh-peso-${r.fila}" value="${r.pesoTotal}" inputmode="decimal" placeholder="—" > kg</div>
             <div class="tara-box"><small>TARA ✏️</small><input type="text" id="rh-tara-${r.fila}" value="${r.tara}" inputmode="decimal"> kg</div>
           </div>
         </div>
@@ -1178,7 +1244,7 @@ function renderHistReclamos() {
           Revisado por ${r.revisadoPor}
         </div>
         <div class="serie-nro"><span>SERIE</span><b>${r.serie || '—'}</b><span>NRO</span><b>${r.numero || '—'}</b></div>
-        <div style="display:flex;gap:8px;margin-top:8px"><div class="peso-box ro"><small>PESO TOTAL</small><b>${r.pesoTotal || '—'}</b> kg</div><div class="tara-box ro"><small>TARA</small><b>${r.tara || '—'}</b> kg</div></div>
+        <div style="display:flex;gap:8px;margin-top:8px"><div class="peso-box ro"><small>PESO TOTAL</small><b>${r.pesoTotal || '—'}</b> kg</div><div class="tara-box ro"><small>TARA</small><b>${r.tara || '—'}</b> kg</div>${CARGA_KG[r.tipoEnvase] != null ? faltaBoxHtml(faltaDe(r), true) : ''}</div>
       </div>`;
     }
   };
@@ -1198,12 +1264,12 @@ function renderHistReclamos() {
     window._gruposRev = grupos;
     if (!lista.length) { el.innerHTML = '<div class="hist-empty">' + (env ? 'Todavía no hay reclamos enviados a Riogas' : 'Sin reclamos para este filtro') + '</div>'; return; }
     window._listaEnv = env ? lista : null;
-    el.innerHTML = `<div class="rev-total${env ? ' env' : ''}">${env ? '📦' : '✅'} Total: <b>${lista.length}</b> ${env ? 'enviado' : 'revisado'}${lista.length === 1 ? '' : 's'}${env && rango === 'hoy' ? ' hoy' : ''}</div>` +
+    el.innerHTML = `<div class="rev-total${env ? ' env' : ''}">${env ? '📦' : '✅'} Total: <b>${lista.length}</b> ${env ? 'enviado' : 'revisado'}${lista.length === 1 ? '' : 's'}${env && rango === 'hoy' ? ' hoy' : ''}${faltaTot(lista)}</div>` +
       (env && rango === 'hoy' ? `<button class="btn-mail-riogas" onclick="abrirModalMailRiogas(-1)">📧 Enviar planilla de hoy a Riogas (${lista.length})</button>` : '') +
       grupos.map((g, gi) => env
-        ? `<button class="rev-dia env env-toggle" onclick="toggleDiaEnv('${g.k}')"><span>${envAbiertos.has(g.k) ? '▾' : '▸'} 📅 ${g.d ? dias[g.d.getDay()] + ' ' : ''}${g.k}</span><b>${g.items.length}</b></button>` +
+        ? `<button class="rev-dia env env-toggle" onclick="toggleDiaEnv('${g.k}')"><span>${envAbiertos.has(g.k) ? '▾' : '▸'} 📅 ${g.d ? dias[g.d.getDay()] + ' ' : ''}${g.k}${faltaTot(g.items)}</span><b>${g.items.length}</b></button>` +
           (envAbiertos.has(g.k) ? `<button class="btn-mail-riogas" onclick="abrirModalMailRiogas(${gi})">📧 Enviar planilla del ${g.k} a Riogas (${g.items.length})</button>` + g.items.map(cardHtml).join('') : '')
-        : `<div class="rev-dia"><span>📅 ${g.d ? dias[g.d.getDay()] + ' ' : ''}${g.k}</span><b>${g.items.length}</b></div>` +
+        : `<div class="rev-dia"><span>📅 ${g.d ? dias[g.d.getDay()] + ' ' : ''}${g.k}${faltaTot(g.items)}</span><b>${g.items.length}</b></div>` +
         (`<button class="btn-sel-dia" onclick="selDia(${gi})">${g.items.every(r => selRiogas.has(r.fila)) ? '☑️ Quitar selección del día' : (g.items.length === 1 ? '☐ Seleccionar el de este día' : '☐ Seleccionar los ' + g.items.length + ' de este día')}</button>`) +
         g.items.map(cardHtml).join('')).join('');
   } else {
@@ -1366,23 +1432,27 @@ function abrirModalRevisar(fila) {
 }
 
 // CONTROL DE TARA: si viene sin punto decimal (ej. 15800) sugiere 15.8
-function sugerirTara(v) {
-  const n = Number(v);
-  if (!(n > 50)) return null;
-  const dig = String(Math.round(n)).replace(/\D/g, '');
+// tara máxima según el envase: garrafas de 13 kg hasta 20 kg, tubos hasta 55 kg
+const maxTara = tipo => tipo === 'Garrafa 13 kg' ? 20 : 55;
+const taraExcede = (v, tipo) => Number(v) > maxTara(tipo);
+function sugerirTara(v, tipo) {
+  const n = Number(v), max = maxTara(tipo);
+  if (!(n > max)) return null;
+  const dig = String(n).replace(/\D/g, '');
   if (dig.length < 3) return null;
   const ent = dig.slice(0, 2), dec = dig.slice(2).replace(/0+$/, '');
-  return dec ? ent + '.' + dec : ent;
+  const sug = dec ? ent + '.' + dec : ent;
+  return Number(sug) > 0 && Number(sug) <= max ? sug : null;
 }
-function preguntarTara(v) {
+function preguntarTara(v, tipo) {
   return new Promise(resolve => {
-    const sug = sugerirTara(v);
+    const sug = sugerirTara(v, tipo);
     const m = document.createElement('div');
     m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:400;display:flex;align-items:center;justify-content:center;padding:20px';
     m.innerHTML = `<div style="background:#fff;border-radius:16px;padding:22px 18px;max-width:360px;width:100%;text-align:center">
       <div style="font-size:34px">⚠️</div>
       <div style="font-weight:800;font-size:17px;color:#1e293b;margin:6px 0">La tara parece mal cargada</div>
-      <div style="font-size:15px;color:#475569;margin-bottom:16px">Pusiste <b>${v} kg</b>.${sug ? `<br>¿Quisiste poner <b style="font-size:22px;color:#1A5FA8">${sug.replace('.', ',')} kg</b>?` : ''}</div>
+      <div style="font-size:15px;color:#475569;margin-bottom:16px">Pusiste <b>${v} kg</b>. ${tipo === 'Garrafa 13 kg' ? 'Una garrafa de 13 kg' : 'Un tubo'} no tiene tara de más de <b>${maxTara(tipo)} kg</b>.${sug ? `<br>¿Quisiste poner <b style="font-size:22px;color:#1A5FA8">${sug.replace('.', ',')} kg</b>?` : ''}</div>
       <div style="display:flex;flex-direction:column;gap:8px">
         ${sug ? `<button data-r="si" style="background:#1a9e5c;color:#fff;border:none;border-radius:10px;padding:13px;font-size:15px;font-weight:800">Sí, usar ${sug.replace('.', ',')} kg</button>` : ''}
         <button data-r="no" style="background:#f0f4f8;color:#1e293b;border:none;border-radius:10px;padding:13px;font-size:15px;font-weight:700">No, la corrijo yo</button>
@@ -1400,8 +1470,8 @@ async function confirmarRevisado(fila) {
   const pesoTotal = pesoEl ? pesoEl.value.trim().replace(',', '.') : rec0.pesoTotal;
   let tara = taraEl ? taraEl.value.trim().replace(',', '.') : rec0.tara;
   if (!tara || isNaN(Number(tara))) { toast('⚠️ Revisá la tara', true); return; }
-  if (Number(tara) > 50) {
-    const ok = await preguntarTara(tara);
+  if (taraExcede(tara, rec0.tipoEnvase)) {
+    const ok = await preguntarTara(tara, rec0.tipoEnvase);
     if (!ok) { document.getElementById('modal-revisar') && document.getElementById('modal-revisar').remove(); if (taraEl) taraEl.focus(); return; }
     tara = ok; if (taraEl) taraEl.value = ok.replace('.', ',');
   }
@@ -1470,8 +1540,8 @@ async function enviarReclamo() {
   if (!tipo)        { toast('⚠️ Seleccioná el tipo', true); return; }
   if (!tara)        { toast('⚠️ Ingresá la tara', true); return; }
   if (isNaN(Number(tara))) { toast('⚠️ La tara tiene que ser un número', true); return; }
-  if (Number(tara) > 50) {
-    const ok = await preguntarTara(tara);
+  if (taraExcede(tara, tipo)) {
+    const ok = await preguntarTara(tara, tipo);
     if (!ok) { document.getElementById('rc-tara').focus(); return; }
     tara = ok; document.getElementById('rc-tara').value = ok.replace('.', ',');
   }
