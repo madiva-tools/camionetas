@@ -1,11 +1,11 @@
 {
-  "name": "MADIVA — Control Camionetas",
-  "short_name": "Camionetas",
-  "description": "Reporte diario de kilometraje y estado de camionetas MADIVA",
+  "name": "MADIVA",
+  "short_name": "MADIVA",
+  "description": "Camionetas, reclamos, conteos y barrios",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0f1923",
-  "theme_color": "#1F4E79",
+  "background_color": "#eaf6fd",
+  "theme_color": "#0f7db5",
   "orientation": "portrait",
   "icons": [
     {
